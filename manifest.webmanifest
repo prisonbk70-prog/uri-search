@@ -1,0 +1,14 @@
+{
+  "name": "우리집 새주소 검색",
+  "short_name": "새주소 검색",
+  "description": "도로명주소와 우편번호를 간편하게 검색하고 저장하는 앱",
+  "lang": "ko-KR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f8fb",
+  "theme_color": "#20afe5",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
+  ]
+}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#20afe5">
+  <meta name="description" content="도로명주소와 우편번호를 간편하게 검색하고 저장하는 앱">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>우리집 새주소 검색</title>
+  <link rel="preconnect" href="https://t1.kakaocdn.net">
+  <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+  <style>
+    :root{--blue:#20afe5;--blue-dark:#078dc6;--ink:#17212b;--muted:#6b7785;--line:#e5eaf0;--bg:#f5f8fb;--white:#fff;--gold:#f4b740}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+    header{background:var(--blue);color:#fff;padding:22px 18px 18px;padding-top:max(22px,env(safe-area-inset-top));box-shadow:0 2px 8px #00000012}
+    .top{max-width:720px;margin:auto}.brand{font-size:22px;font-weight:800;letter-spacing:-.7px}.subtitle{font-size:13px;opacity:.92;margin-top:5px}
+    main{max-width:720px;margin:0 auto;padding:18px 14px 40px}.search-card,.panel{background:var(--white);border-radius:18px;padding:17px;box-shadow:0 4px 18px #1b38500b;margin-bottom:14px}
+    .search-title{font-size:17px;font-weight:750;margin:0 0 12px}.search-row{display:flex;gap:8px;align-items:stretch}.search-input-wrap{position:relative;display:flex;align-items:center;flex:1;min-width:0}.search-input-wrap input{width:100%;min-width:0;border:1.5px solid #dce4eb;border-radius:12px;padding:14px 42px 14px 13px;font-size:16px;outline:none}.search-input-wrap input:focus{border-color:var(--blue)}.clear-query{display:none;position:absolute;right:9px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:#e9eef2;color:#586674;font-size:21px;line-height:1}.clear-query.visible{display:block}.search-row input{min-width:0;flex:1;border:1.5px solid #dce4eb;border-radius:12px;padding:14px 13px;font-size:16px;outline:none}.search-row input:focus{border-color:var(--blue)}
+    button{font:inherit;border:0;cursor:pointer}.primary{background:var(--blue);color:#fff;border-radius:12px;padding:0 17px;font-weight:750;white-space:nowrap}.primary:active{background:var(--blue-dark)}
+    .hint{font-size:13px;color:var(--muted);line-height:1.7;margin:12px 2px 0}.hint b{color:#44515e}
+    .tabs{display:flex;gap:8px;margin:16px 2px}.tab{flex:1;background:#e9f3f8;color:#50616e;border-radius:11px;padding:12px 6px;font-weight:700}.tab.active{background:#d8f2fc;color:#087eaf;box-shadow:inset 0 0 0 1px #a8e2f7}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.section-head h2{font-size:17px;margin:0}.small{font-size:12px;color:var(--muted)}
+    .result{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}.zip{display:inline-block;background:#eaf7fc;color:#0787b8;border-radius:7px;padding:4px 8px;font-weight:800;font-size:14px;margin-bottom:8px}.addr{font-weight:700;line-height:1.5;word-break:keep-all}.subaddr{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}.actions{display:flex;gap:8px;margin-top:12px}.action{background:#f0f4f7;color:#40515e;padding:9px 12px;border-radius:9px;font-size:13px;font-weight:700}.action.star{color:#805400;background:#fff0c2;border:1.5px solid #f0c45b;font-size:15px;font-weight:800;padding:11px 15px;box-shadow:0 2px 5px #9a6b0018}.action.star.saved{color:#087eaf;background:#e1f6fd;border-color:#8bd7ef}.empty{text-align:center;color:#87939e;padding:24px 8px;font-size:14px;line-height:1.7}
+    .item{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid #eef1f4}.item:last-child{border-bottom:0}.item-main{flex:1;min-width:0}.item-main .addr{font-size:14px}.item-meta{font-size:12px;color:var(--muted);margin-top:4px}.item-actions{display:flex;gap:5px}.iconbtn{background:#f1f5f8;border-radius:8px;padding:8px;color:#53616c;font-size:13px}.danger{color:#b44;background:#fff0f0}
+    #postcodeModal{display:none;position:fixed;inset:0;background:#07172599;z-index:20;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom);align-items:center;justify-content:center}#postcodeModal.open{display:flex}.modalbox{background:#fff;border-radius:16px;width:min(100%,620px);height:min(82dvh,720px);display:flex;flex-direction:column;overflow:hidden}.modalhead{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;border-bottom:1px solid var(--line);font-weight:750}.close{background:#eef2f5;border-radius:8px;padding:7px 11px}#postcodeFrame{flex:1;min-height:0}
+    .toast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#17212b;color:white;padding:11px 16px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:40;white-space:nowrap}.toast.show{opacity:1}
+    footer{text-align:center;color:#9aa5ae;font-size:11px;padding:18px 10px 4px}footer a{color:inherit}
+    @media(min-width:600px){main{padding-top:24px}.search-card,.panel{padding:22px}}
+  </style>
+</head>
+<body>
+<header><div class="top"><div class="brand">우리집 새주소 검색</div><div class="subtitle">도로명주소 · 지번주소 · 우편번호를 간편하게</div></div></header>
+<main>
+  <section class="search-card">
+    <h1 class="search-title">주소 검색</h1>
+    <div class="search-row"><div class="search-input-wrap"><input id="query" type="search" placeholder="예) 판교역로 166, 분당 주공, 백현동 532" autocomplete="off" aria-label="검색할 주소"><button class="clear-query" id="clearQuery" type="button" aria-label="검색어 지우기" title="검색어 지우기">×</button></div><button class="primary" id="searchBtn">검색</button></div>
+    <div class="hint"><b>검색 방법</b><br>도로명 + 건물번호　예) 판교역로 166<br>지역명 + 번지　예) 백현동 532<br>지역명 + 건물명　예) 분당 주공</div>
+  </section>
+  <div class="tabs"><button class="tab active" data-tab="result">검색 결과</button><button class="tab" data-tab="favorites">즐겨찾기</button><button class="tab" data-tab="history">검색 기록</button></div>
+  <section class="panel" id="resultPanel"><div class="section-head"><h2>선택한 주소</h2><span class="small">검색 결과를 선택하면 여기에 표시돼요</span></div><div id="resultArea" class="empty">위 검색창에서 주소를 검색해 주세요.</div></section>
+  <section class="panel" id="listPanel" hidden><div class="section-head"><h2 id="listTitle">즐겨찾기</h2><button class="small" id="clearHistory" hidden>기록 전체 삭제</button></div><div id="listArea" class="empty">저장된 항목이 없어요.</div></section>
+  <footer>주소 검색 서비스 제공: Kakao 우편번호 서비스<br><a href="https://postcode.map.kakao.com/guide" target="_blank" rel="noopener">서비스 안내</a></footer>
+</main>
+<div id="postcodeModal" role="dialog" aria-modal="true" aria-label="주소 검색"><div class="modalbox"><div class="modalhead"><span>주소를 검색하고 선택해 주세요</span><button class="close" id="closeModal">닫기</button></div><div id="postcodeFrame"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id); const KEY_F='uriSearchFavoritesV1',KEY_H='uriSearchHistoryV1';
+ let current=null,activeTab='result',toastTimer;
+ const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return []}};
+ const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+ const notify=msg=>{const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1900)};
+ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const closeModal=()=>{$('postcodeModal').classList.remove('open');$('postcodeFrame').innerHTML=''};
+ function openSearch(q=''){
+  if(!window.kakao||!kakao.Postcode){notify('주소 검색 서비스를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');return}
+  $('postcodeModal').classList.add('open');$('postcodeFrame').innerHTML='';
+  const postcode = new kakao.Postcode({oncomplete:data=>{
+   const item={zonecode:data.zonecode||'',roadAddress:data.roadAddress||data.address||'',jibunAddress:data.jibunAddress||data.autoJibunAddress||'',buildingName:data.buildingName||'',englishAddress:data.roadAddressEnglish||'',searchedAt:new Date().toISOString()};
+   current=item;
+   const h=read(KEY_H);h.unshift(item);write(KEY_H,h.slice(0,60));
+   renderResult();
+   closeModal();
+   setTab('result');
+   notify('주소를 선택했어요.');
+  },onclose:state=>{
+   if(state==='COMPLETE_CLOSE' && current){closeModal();setTab('result');}
+  },width:'100%',height:'100%'});
+  postcode.embed($('postcodeFrame'),q?{q:q,autoClose:true}:{autoClose:true});
+ }
+ function copy(text){if(!text){notify('복사할 주소가 없어요.');return}if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(()=>notify('주소를 복사했어요.')).catch(()=>fallbackCopy(text))}else fallbackCopy(text)}
+ function fallbackCopy(text){const el=document.createElement('textarea');el.value=text;document.body.appendChild(el);el.select();try{document.execCommand('copy');notify('주소를 복사했어요.')}catch{notify('복사에 실패했어요. 주소를 길게 눌러 복사해 주세요.')}el.remove()}
+ function renderResult(){const r=current;if(!r)return;$('resultArea').className='';$('resultArea').innerHTML=`<div class="result"><div class="zip">우편번호 ${esc(r.zonecode)}</div><div class="small">도로명주소</div><div class="addr">${esc(r.roadAddress||'정보 없음')}</div><div class="subaddr">지번주소　${esc(r.jibunAddress||'정보 없음')}</div>${r.buildingName?`<div class="subaddr">건물명　${esc(r.buildingName)}</div>`:''}<div class="actions"><button class="action" id="copyRoad">도로명 복사</button><button class="action" id="copyAll">주소 전체 복사</button><button class="action star" id="saveFav" aria-pressed="false">☆ 즐겨찾기 추가</button></div></div>`;
+ $('copyRoad').onclick=()=>copy(r.roadAddress);$('copyAll').onclick=()=>copy(`우편번호 ${r.zonecode}\n도로명주소 ${r.roadAddress}\n지번주소 ${r.jibunAddress}`);
+ const saveButton=$('saveFav');
+ const isSaved=()=>read(KEY_F).some(x=>x.zonecode===r.zonecode&&x.roadAddress===r.roadAddress);
+ const updateFavoriteButton=()=>{const saved=isSaved();saveButton.textContent=saved?'★ 즐겨찾기 저장됨':'☆ 즐겨찾기 추가';saveButton.classList.toggle('saved',saved);saveButton.setAttribute('aria-pressed',String(saved));};
+ updateFavoriteButton();
+ saveButton.onclick=()=>{const f=read(KEY_F),idx=f.findIndex(x=>x.zonecode===r.zonecode&&x.roadAddress===r.roadAddress);if(idx>=0){f.splice(idx,1);write(KEY_F,f);notify('즐겨찾기에서 삭제했어요.')}else{f.unshift({...r,savedAt:new Date().toISOString()});write(KEY_F,f);notify('즐겨찾기에 저장했어요.')}updateFavoriteButton();};
+ }
+ function setTab(tab){activeTab=tab;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('resultPanel').hidden=tab!=='result';$('listPanel').hidden=tab==='result';if(tab!=='result')renderList()}
+ function renderList(){const fav=activeTab==='favorites',items=read(fav?KEY_F:KEY_H);$('listTitle').textContent=fav?'즐겨찾기':'검색 기록';$('clearHistory').hidden=fav||!items.length;const area=$('listArea');if(!items.length){area.className='empty';area.textContent=fav?'즐겨찾기한 주소가 아직 없어요.':'검색 기록이 아직 없어요.';return}area.className='';area.innerHTML=items.map((x,i)=>`<div class="item"><div class="item-main"><div class="zip">${esc(x.zonecode)}</div><div class="addr">${esc(x.roadAddress)}</div><div class="item-meta">${esc(x.jibunAddress||'지번주소 없음')}</div></div><div class="item-actions"><button class="iconbtn" data-copy="${i}">복사</button>${fav?`<button class="iconbtn danger" data-delete="${i}">삭제</button>`:''}</div></div>`).join('');area.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(items[+b.dataset.copy].roadAddress));area.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{const f=read(KEY_F);f.splice(+b.dataset.delete,1);write(KEY_F,f);renderList();notify('즐겨찾기를 삭제했어요.')})}
+ const queryInput=$('query'),clearQuery=$('clearQuery');
+ function updateClearButton(){clearQuery.classList.toggle('visible',queryInput.value.length>0)}
+ queryInput.addEventListener('input',updateClearButton);
+ clearQuery.onclick=()=>{queryInput.value='';updateClearButton();queryInput.focus();};
+ $('searchBtn').onclick=()=>openSearch(queryInput.value.trim());queryInput.addEventListener('keydown',e=>{if(e.key==='Enter')openSearch(queryInput.value.trim())});$('closeModal').onclick=closeModal;$('postcodeModal').addEventListener('click',e=>{if(e.target===$('postcodeModal'))closeModal()});document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));$('clearHistory').onclick=()=>{if(confirm('검색 기록을 모두 삭제할까요?')){write(KEY_H,[]);renderList();notify('검색 기록을 삭제했어요.')}};
+ if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
